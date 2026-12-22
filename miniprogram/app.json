@@ -1,0 +1,8 @@
+{
+  "pages": ["pages/todo/todo","pages/login/login","pages/todo-group/todo-group","pages/stats/stats","pages/mine/mine","pages/focus/focus"],
+  "window": {"navigationBarTitleText":"专注","navigationBarBackgroundColor":"#FFFFFF","navigationBarTextStyle":"black","backgroundColor":"#F5F6FA","backgroundTextStyle":"light"},
+  "tabBar": {"custom":true,"color":"#9AA0A6","selectedColor":"#5B6BF5","list":[{"pagePath":"pages/todo/todo","text":"待办"},{"pagePath":"pages/todo-group/todo-group","text":"待办集"},{"pagePath":"pages/stats/stats","text":"数据统计"},{"pagePath":"pages/mine/mine","text":"我的"}]},
+  "lazyCodeLoading":"requiredComponents",
+  "style":"v2",
+  "sitemapLocation":"sitemap.json"
+}
