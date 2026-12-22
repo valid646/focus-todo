@@ -1,0 +1,50 @@
+<view class="page-wrap login-page">
+  <!-- 品牌区 -->
+  <view class="brand">
+    <view class="brand-icon">🍅</view>
+    <view class="brand-title">专注 · 每一次专注都算数</view>
+    <view class="brand-sub">登录后可在多设备同步你的专注记录</view>
+  </view>
+
+  <!-- 表单卡片 -->
+  <view class="card form-card">
+    <view class="tabs">
+      <view class="tab {{mode === 'login' ? 'active' : ''}}" data-mode="login" bindtap="onSwitchMode">登录</view>
+      <view class="tab {{mode === 'register' ? 'active' : ''}}" data-mode="register" bindtap="onSwitchMode">注册</view>
+    </view>
+
+    <label class="form-label">用户名</label>
+    <input
+      class="form-input"
+      placeholder="3-20 位中文/字母/数字/下划线"
+      maxlength="20"
+      value="{{username}}"
+      bindinput="onUsernameInput"
+    />
+
+    <label class="form-label">密码</label>
+    <input
+      class="form-input"
+      password="true"
+      placeholder="6-32 位密码"
+      maxlength="32"
+      value="{{password}}"
+      bindinput="onPasswordInput"
+    />
+
+    <!-- 失败提示 + 重试 -->
+    <view wx:if="{{errorMsg}}" class="error-box">
+      <view class="error-text">{{errorMsg}}</view>
+      <view wx:if="{{canRetry}}" class="retry-btn" bindtap="onRetry">重试</view>
+    </view>
+
+    <button
+      class="btn-primary submit-btn"
+      loading="{{submitting}}"
+      disabled="{{submitting}}"
+      bindtap="submit"
+    >{{submitting ? (mode === 'register' ? '注册中…' : '登录中…') : (mode === 'register' ? '注册' : '登录')}}</button>
+
+    <view class="tips">未登录也可本地使用待办与计时，登录仅用于云同步。</view>
+  </view>
+</view>

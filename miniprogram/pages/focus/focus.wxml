@@ -1,0 +1,25 @@
+<view class="focus-page" style="background: {{bg}}">
+  <view class="fp-header">
+    <view class="fp-task">{{taskName}}</view>
+    <view class="fp-mode">{{mode === 'countup' ? '正计时' : '倒计时 ' + plannedMin + ' 分钟'}}</view>
+  </view>
+
+  <!-- 环形进度 + 大号数字 -->
+  <view class="ring-wrap">
+    <view class="ring-track">
+      <view class="ring-bar" wx:if="{{mode === 'countdown'}}" style="height: {{progress}}%"></view>
+    </view>
+    <view class="clock">{{display}}</view>
+    <view class="state-tag" wx:if="{{state === 'paused'}}">已暂停</view>
+  </view>
+
+  <view class="fp-controls">
+    <button class="ctrl-btn ctrl-main" bindtap="onPauseResume">
+      {{state === 'running' ? '⏸ 暂停' : '▶ 继续'}}
+    </button>
+    <button class="ctrl-btn ctrl-done" bindtap="onComplete">✓ 完成</button>
+    <button class="ctrl-btn ctrl-abandon" bindtap="onAbandon">✕ 放弃</button>
+  </view>
+
+  <view class="fp-tip">切到后台再回来，计时会按实际时间自动校正</view>
+</view>
