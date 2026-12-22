@@ -1,0 +1,11 @@
+services:
+  focus-api:
+    build: .
+    container_name: focus-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      FOCUS_JWT_SECRET: ${FOCUS_JWT_SECRET:-dev-only-focus-secret-change-me}
+    restart: unless-stopped
