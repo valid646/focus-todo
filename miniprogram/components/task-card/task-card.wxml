@@ -1,0 +1,7 @@
+<view class="task-card" style="background: {{bg}}" bindtap="onOpen" bindlongpress="onLongPress">
+  <view class="tc-left">
+    <view class="tc-name">{{task.name}}</view>
+    <view class="tc-meta">{{modeText}} · {{durationText}}</view>
+  </view>
+  <view class="tc-start" catchtap="onStart">开始</view>
+</view>

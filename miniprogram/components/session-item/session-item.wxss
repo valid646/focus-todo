@@ -1,0 +1,17 @@
+.session-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid #F0F1F6;
+}
+.session-item:last-child { border-bottom: none; }
+.si-dot { width: 16rpx; height: 16rpx; border-radius: 50%; margin-right: 20rpx; flex-shrink: 0; }
+.dot-done { background: #5B6BF5; }
+.dot-abandon { background: #C7CAD1; }
+.si-main { flex: 1; min-width: 0; }
+.si-name { font-size: 28rpx; font-weight: 600; color: #1F2430; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.si-time { font-size: 22rpx; color: #9AA0A6; margin-top: 8rpx; }
+.si-right { text-align: right; flex-shrink: 0; margin-left: 16rpx; }
+.si-duration { font-size: 28rpx; font-weight: 700; color: #1F2430; }
+.si-status { font-size: 20rpx; color: #5B6BF5; margin-top: 8rpx; }
+.st-abandon { color: #9AA0A6; }

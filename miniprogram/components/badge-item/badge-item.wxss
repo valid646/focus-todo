@@ -1,0 +1,15 @@
+.badge-item {
+  width: 100%;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx 16rpx;
+  margin-bottom: 20rpx;
+  text-align: center;
+  box-shadow: 0 4rpx 16rpx rgba(31,36,48,0.06);
+}
+.badge-item.is-locked { opacity: 0.62; filter: grayscale(0.6); }
+.bi-icon { font-size: 64rpx; line-height: 1.2; }
+.bi-name { font-size: 28rpx; font-weight: 700; margin-top: 12rpx; color: #1F2430; }
+.bi-desc { font-size: 22rpx; color: #9AA0A6; margin-top: 8rpx; line-height: 1.4; }
+.bi-status { font-size: 20rpx; color: #5B6BF5; margin-top: 12rpx; }
+.is-locked .bi-status { color: #B0B4BC; }

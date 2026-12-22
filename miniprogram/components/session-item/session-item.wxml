@@ -1,0 +1,11 @@
+<view class="session-item">
+  <view class="si-dot {{session.status === 'abandoned' ? 'dot-abandon' : 'dot-done'}}"></view>
+  <view class="si-main">
+    <view class="si-name">{{session.taskName}}</view>
+    <view class="si-time">{{timeText}} · {{session.mode === 'countup' ? '正计时' : '倒计时'}}</view>
+  </view>
+  <view class="si-right">
+    <view class="si-duration">{{durationText}}</view>
+    <view class="si-status {{session.status === 'abandoned' ? 'st-abandon' : ''}}">{{statusText}}</view>
+  </view>
+</view>

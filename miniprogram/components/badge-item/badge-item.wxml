@@ -1,0 +1,6 @@
+<view class="badge-item {{unlocked ? 'is-unlocked' : 'is-locked'}}">
+  <view class="bi-icon">{{unlocked ? badge.icon : '🔒'}}</view>
+  <view class="bi-name">{{badge.name}}</view>
+  <view class="bi-desc">{{badge.desc}}</view>
+  <view class="bi-status">{{unlocked ? unlockedText : '未解锁'}}</view>
+</view>
