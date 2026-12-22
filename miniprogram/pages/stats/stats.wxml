@@ -1,0 +1,258 @@
+<view class="page-wrap stats-page">
+  <!-- 累计专注卡 -->
+  <view class="card summary-card">
+    <view class="row between">
+      <view class="card-title">累计专注</view>
+      <view class="summary-icon">📊</view>
+    </view>
+    <view class="stat-row">
+      <view class="stat-cell">
+        <view class="stat-value">{{summary.count}}</view>
+        <view class="stat-label">次数</view>
+      </view>
+      <view class="stat-cell">
+        <view class="stat-value">{{totalHoursText}}<text class="unit">小时</text>{{totalMinText}}<text class="unit">分钟</text></view>
+        <view class="stat-label">时长</view>
+      </view>
+      <view class="stat-cell">
+        <view class="stat-value">{{summary.avgDailyMin}}<text class="unit">分钟</text></view>
+        <view class="stat-label">日均时长</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日专注卡 -->
+  <view class="card">
+    <view class="card-title">今日专注</view>
+    <view class="stat-row">
+      <view class="stat-cell">
+        <view class="stat-value">{{today.count}}</view>
+        <view class="stat-label">次数</view>
+      </view>
+      <view class="stat-cell">
+        <view class="stat-value">{{today.durationMin}}<text class="unit">分钟</text></view>
+        <view class="stat-label">时长</view>
+      </view>
+      <view class="stat-cell">
+        <view class="stat-value">{{today.abandonCount}}</view>
+        <view class="stat-label">放弃次数</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 各待办专注占比 -->
+  <view class="card">
+    <view class="row between pie-head">
+      <view class="card-title">各待办专注占比</view>
+      <view class="pie-range muted">{{pieRangeText}}</view>
+    </view>
+    <view wx:if="{{!pieHasData}}" class="empty-tip">该时间段暂无专注记录</view>
+    <block wx:else>
+      <view class="pie-box">
+        <pie dataSource="{{pieList}}" width="{{chartWidth}}" height="{{pieHeight}}" />
+      </view>
+      <view class="pie-total">{{pieTotalText}}</view>
+      <view class="pie-legend">
+        <view class="legend-item" wx:for="{{pieLegend}}" wx:key="key">
+          <view class="legend-dot" style="background: {{item.color}}"></view>
+          <view class="legend-main">
+            <view class="legend-top">
+              <text class="legend-name">{{item.name}}</text>
+              <text class="legend-pct">{{item.percentText}}</text>
+            </view>
+            <view class="legend-dur">{{item.durationText}}</view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 专注时长分布（日/周/月/年/自选） -->
+  <view class="card">
+    <view class="row between dist-head">
+      <view class="card-title">{{periodTitle}}</view>
+      <view class="row">
+        <view class="cal-trigger" catchtap="onOpenCalendar" wx:if="{{period === 'custom'}}">📅</view>
+        <view class="arrow" bindtap="onPrev">‹</view>
+        <view class="arrow" bindtap="onNext">›</view>
+      </view>
+    </view>
+    <view class="period-switch">
+      <view
+        class="period-chip {{period === item.key ? 'active' : ''}}"
+        wx:for="{{periods}}" wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onPickPeriod"
+      >{{item.label}}</view>
+    </view>
+
+    <view wx:if="{{!distHasData}}" class="dist-empty">
+      <view class="empty-tip">无数据，点击待办上的开始按钮来专注计时吧</view>
+      <view class="record-entry in-card" bindtap="onToggleRecords">查看专注记录</view>
+    </view>
+    <view wx:else class="dist-chart">
+      <view class="dist-bars">
+        <view class="dist-col" wx:for="{{distData}}" wx:key="label">
+          <view class="dist-bar {{item.zero ? 'zero' : ''}}" style="{{item.style}}"></view>
+        </view>
+      </view>
+      <view class="dist-baseline"></view>
+      <view class="dist-x">
+        <view class="dist-col" wx:for="{{distData}}" wx:key="label">
+          <view class="dist-label" wx:if="{{item.showLabel}}">{{item.disp}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 本月专注时段分布：纯 WXML 圆角胶囊柱 -->
+  <view class="card">
+    <view class="row between">
+      <view class="card-title">本月专注时段分布 {{monthTitle}}</view>
+    </view>
+    <view wx:if="{{barHasData}}" class="bar-chart">
+      <view class="bar-y">
+        <view class="bar-y-tick" wx:for="{{barYTicks}}" wx:key="*this">{{item}} 分钟</view>
+      </view>
+      <view class="bar-main">
+        <view class="bar-grid">
+          <view class="bar-grid-line" wx:for="{{barYTicks}}" wx:key="*this"></view>
+        </view>
+        <view class="bar-cols">
+          <view class="bar-col" wx:for="{{barBars}}" wx:key="label">
+            <view class="bar-cap {{item.zero ? 'zero' : ''}}" style="{{item.style}}">
+              <text class="bar-val" wx:if="{{item.showVal}}">{{item.value}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="bar-x">
+          <view class="bar-x-tick" wx:for="{{barXTicks}}" wx:key="label" style="left:{{item.left}}%">{{item.label}}</view>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-tip">暂无时段数据</view>
+  </view>
+
+  <!-- 月度数据：平滑曲线（canvas 2d） -->
+  <view class="card">
+    <view class="row between">
+      <view class="card-title">月度数据 {{monthTitle}}</view>
+    </view>
+    <view class="chart-box">
+      <chart wx:if="{{lineHasData}}" type="line" dataSource="{{lineData}}" width="{{chartWidth}}" height="{{chartHeight}}" color="#2B3050" />
+      <view wx:else class="empty-tip chart-empty">暂无月度数据</view>
+    </view>
+  </view>
+
+  <!-- 查看数据：底部入口（有数据时展示，空态已在分布卡内提供入口） -->
+  <view class="record-entry below" wx:if="{{distHasData}}" bindtap="onOpenDataMenu">查看数据</view>
+  <view class="card" wx:if="{{showRecords}}" id="records">
+    <view class="row between records-head" wx:if="{{records.length}}">
+      <view class="card-title">专注记录</view>
+      <text class="close-x" bindtap="onToggleRecords">收起</text>
+    </view>
+    <block wx:if="{{records.length}}">
+      <session-item wx:for="{{records}}" wx:key="id" session="{{item}}" />
+    </block>
+    <view wx:else class="empty-tip">还没有专注记录</view>
+  </view>
+
+  <!-- 查看数据菜单弹层 -->
+  <view wx:if="{{showDataMenu}}" class="mask" bindtap="closeDataMenu">
+    <view class="sheet menu-sheet" catchtap="noop">
+      <view class="menu-item" bindtap="onMenuHistory">查看历史记录</view>
+      <view class="menu-item" bindtap="onMenuHeatmap">查看热力图</view>
+      <view class="menu-item" bindtap="onMenuWeek">查看一周总结</view>
+    </view>
+  </view>
+
+  <!-- 热力图弹层 -->
+  <view wx:if="{{showHeatmap}}" class="mask" bindtap="closeHeatmap">
+    <view class="sheet heat-sheet" catchtap="noop">
+      <view class="row between heat-head">
+        <view class="row heat-nav">
+          <view class="heat-arrow" bindtap="onHeatPrev">‹</view>
+          <view class="heat-title-wrap">
+            <view class="sheet-title heat-title">热力图</view>
+            <view class="heat-sub">{{heatSubtitle}}</view>
+          </view>
+          <view class="heat-arrow" bindtap="onHeatNext">›</view>
+        </view>
+        <text class="close-x" bindtap="closeHeatmap">✕</text>
+      </view>
+
+      <view class="heat-toggles">
+        <view class="heat-toggle {{heatMode === 'year' ? 'active' : ''}}" bindtap="onHeatToggleMode">{{heatMode === 'year' ? '查看月度' : '查看年度'}}</view>
+        <view class="heat-toggle {{heatHideMin ? 'active' : ''}}" bindtap="onHeatToggleHide">{{heatHideMin ? '显示时长' : '隐藏时长'}}</view>
+      </view>
+
+      <view wx:if="{{heatMode === 'month'}}" class="heat-grid">
+        <block wx:for="{{heatCells}}" wx:key="key">
+          <view class="heat-cell" wx:if="{{!item.blank}}">
+            <view class="heat-sq lv{{item.level}}">
+              <text wx:if="{{item.showText}}">{{item.text}}</text>
+            </view>
+            <view class="heat-day">{{item.day}}</view>
+          </view>
+          <view class="heat-cell" wx:else></view>
+        </block>
+      </view>
+      <view wx:else class="heat-year">
+        <view class="hy-cell lv{{item.level}}" wx:for="{{heatMonths}}" wx:key="key">
+          <view class="hy-label">{{item.label}}</view>
+          <view class="hy-val"><text wx:if="{{item.showText}}">{{item.text}}</text></view>
+        </view>
+      </view>
+
+      <view class="heat-foot">
+        <text class="heat-pct">{{heatPercentText}}</text>
+        <text class="heat-tip">努力就会有收获~</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 一周总结弹层 -->
+  <view wx:if="{{showWeekSummary}}" class="mask" bindtap="closeWeekSummary">
+    <view class="sheet" catchtap="noop">
+      <view class="row between">
+        <view class="sheet-title">一周总结</view>
+        <text class="close-x" bindtap="closeWeekSummary">✕</text>
+      </view>
+      <view class="ws-range muted">{{wsStart}} ~ {{wsEnd}}</view>
+      <view class="ws-list">
+        <view class="ws-row">
+          <text class="ws-label">总时长</text>
+          <text class="ws-value">{{wsTotalText}}</text>
+        </view>
+        <view class="ws-row">
+          <text class="ws-label">专注次数</text>
+          <text class="ws-value">{{wsCount}} 次</text>
+        </view>
+        <view class="ws-row">
+          <text class="ws-label">有专注天数</text>
+          <text class="ws-value">{{wsActiveDays}} 天</text>
+        </view>
+        <view class="ws-row">
+          <text class="ws-label">日均</text>
+          <text class="ws-value">{{wsAvg}} 分钟</text>
+        </view>
+        <view class="ws-row">
+          <text class="ws-label">最佳一天</text>
+          <text class="ws-value">{{wsBestText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 自选日历弹层 -->
+  <view wx:if="{{showCalendar}}" class="mask" bindtap="closeCalendar">
+    <view class="sheet" catchtap="noop">
+      <view class="row between">
+        <view class="sheet-title">自选日期范围</view>
+        <text class="close-x" bindtap="closeCalendar">✕</text>
+      </view>
+      <view class="range-tip">已选：{{customStart}} 至 {{customEnd}}（点两次选起止）</view>
+      <calendar value="{{customStart}}" marks="{{calMarks}}" bind:change="onCalendarChange" />
+    </view>
+  </view>
+</view>

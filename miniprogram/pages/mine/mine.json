@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "我的",
+  "usingComponents": {
+    "badge-item": "/components/badge-item/badge-item"
+  }
+}

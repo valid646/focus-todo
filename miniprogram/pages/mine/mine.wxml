@@ -1,0 +1,90 @@
+<view class="page-wrap mine-page">
+  <!-- 账号卡片 -->
+  <view class="card account-card">
+    <view class="account-main">
+      <view class="avatar {{loggedIn ? '' : 'guest'}}">{{loggedIn ? '☻' : '?'}}</view>
+      <view class="account-info">
+        <view class="account-name">{{loggedIn ? username : '未登录'}}</view>
+        <view class="account-sub muted">{{loggedIn ? '已登录 · 专注记录自动云同步' : '登录后可跨设备同步专注数据'}}</view>
+      </view>
+      <view wx:if="{{loggedIn}}" class="account-btn logout" bindtap="onLogout">退出登录</view>
+      <view wx:else class="account-btn login" bindtap="onGoLogin">登录 / 注册</view>
+    </view>
+    <view class="backend-row" bindtap="checkBackend">
+      <text class="backend-label">后端连接状态</text>
+      <view class="backend-status {{backendStatus}}">
+        <text class="status-dot"></text>
+        <text wx:if="{{backendStatus === 'ok'}}">后端已连接</text>
+        <text wx:elif="{{backendStatus === 'fail'}}">未连接</text>
+        <text wx:else>检测中…</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 徽章墙 -->
+  <view class="card">
+    <view class="row between badge-head">
+      <view class="card-title">成就徽章</view>
+      <view class="muted">已解锁 {{unlockedCount}}/{{badges.length}}</view>
+    </view>
+    <view class="badge-grid">
+      <badge-item wx:for="{{badges}}" wx:key="id" badge="{{item}}" />
+    </view>
+  </view>
+
+  <!-- 功能入口 -->
+  <view class="card menu-card">
+    <view class="menu-row" bindtap="onOpenSettings">
+      <text class="menu-icon">⚙️</text>
+      <text class="menu-label">设置</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-row" bindtap="onOpenAbout">
+      <text class="menu-icon">ℹ️</text>
+      <text class="menu-label">关于</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-row" bindtap="onResetData">
+      <text class="menu-icon">♻️</text>
+      <text class="menu-label">重置数据</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 设置弹层 -->
+  <view wx:if="{{showSettings}}" class="mask" bindtap="closeSettings">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">设置</view>
+      <label class="form-label">默认计时方式</label>
+      <view class="chip-row">
+        <view class="chip {{formMode === 'countdown' ? 'active' : ''}}" data-mode="countdown" bindtap="onPickMode">倒计时</view>
+        <view class="chip {{formMode === 'countup' ? 'active' : ''}}" data-mode="countup" bindtap="onPickMode">正计时</view>
+      </view>
+      <label class="form-label">默认时长（分钟）</label>
+      <view class="chip-row">
+        <view class="chip {{formDuration === item ? 'active' : ''}}" wx:for="{{durationOptions}}" wx:key="*this" data-value="{{item}}" bindtap="onPickDuration">{{item}}</view>
+      </view>
+      <view class="switch-row">
+        <text>提示音</text>
+        <switch checked="{{formSound}}" bindchange="onToggleSound" color="#5B6BF5" />
+      </view>
+      <view class="switch-row">
+        <text>震动反馈</text>
+        <switch checked="{{formVibrate}}" bindchange="onToggleVibrate" color="#5B6BF5" />
+      </view>
+      <button class="btn-primary save-btn" bindtap="saveSettings">保存</button>
+    </view>
+  </view>
+
+  <!-- 关于弹层 -->
+  <view wx:if="{{showAbout}}" class="mask" bindtap="closeAbout">
+    <view class="sheet about-sheet" catchtap="noop">
+      <view class="sheet-title">关于</view>
+      <view class="about-line">专注 · 每一次专注都算数</view>
+      <view class="about-line muted">番茄Todo 风格专注时间记录小程序</view>
+      <view class="about-line muted">版本 1.0 · 纯本地存储，数据仅保存在本机</view>
+      <view class="about-line muted">计算机专业课程作业演示项目</view>
+      <button class="btn-primary save-btn" bindtap="closeAbout">知道了</button>
+    </view>
+  </view>
+</view>

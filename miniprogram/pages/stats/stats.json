@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "数据统计",
+  "usingComponents": {
+    "chart": "/assets/components/chart/chart",
+    "pie": "/assets/components/pie/pie",
+    "calendar": "/assets/components/calendar/calendar",
+    "session-item": "/components/session-item/session-item"
+  }
+}
