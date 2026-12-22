@@ -1,0 +1,20 @@
+<view class="cal">
+  <view class="cal-head">
+    <view class="nav" bindtap="prev">‹</view>
+    <view class="cal-title">{{monthTitle}}</view>
+    <view class="nav" bindtap="next">›</view>
+  </view>
+  <view class="cal-week">
+    <view class="wk" wx:for="{{['日','一','二','三','四','五','六']}}" wx:key="*this">{{item}}</view>
+  </view>
+  <view class="cal-weeks">
+    <view class="wk-row" wx:for="{{weeks}}" wx:key="key">
+      <view class="day {{item.disabled ? 'day-disabled' : ''}} {{item.selected ? 'day-active' : ''}}" wx:for="{{item.days}}" wx:key="key" data-date="{{item.date}}" data-disabled="{{item.disabled}}" bindtap="onDay">
+        <block wx:if="{{item.day}}">
+          <view class="day-num">{{item.day}}</view>
+          <view class="day-mark" style="color: {{item.color || '#e64340'}}">{{item.text}}</view>
+        </block>
+      </view>
+    </view>
+  </view>
+</view>

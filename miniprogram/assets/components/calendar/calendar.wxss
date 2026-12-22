@@ -1,0 +1,13 @@
+.cal { padding: 8rpx 0 0; background: #fff; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; }
+.nav { width: 60rpx; height: 60rpx; line-height: 60rpx; text-align: center; font-size: 40rpx; color: #333; }
+.cal-title { font-size: 30rpx; font-weight: 600; color: #1a1a1a; }
+.cal-week, .wk-row { display: flex; }
+.wk { flex: 1; text-align: center; font-size: 24rpx; color: #999; padding: 10rpx 0; }
+.day { flex: 1; height: 72rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.day-num { font-size: 28rpx; color: #1a1a1a; }
+.day-mark { font-size: 18rpx; margin-top: 4rpx; }
+.day-active { background: #e64340; border-radius: 12rpx; }
+.day-active .day-num { color: #fff; }
+.day-active .day-mark { color: #fff; }
+.day-disabled .day-num { color: #ccc; }
