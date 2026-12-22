@@ -2,7 +2,7 @@
 
 个人效率 / 专注计时类课程作业：原生微信小程序（待办任务 + 番茄钟计时 + 数据统计 + 徽章）+ 自建 FastAPI 后端（账号注册登录 + 专注记录云同步），数据用 SQLite 本地存储，无第三方 SDK。
 
-> 仓库地址：<https://github.com/valid646/foucus-todo>
+> 仓库地址：<https://github.com/valid646/focus-todo>
 
 ---
 
@@ -149,7 +149,7 @@ docker compose up --build
 | 项目 | 内容 |
 | --- | --- |
 | 作者 | valid646（GitHub） |
-| 学号 | 【待确认：学号】 |
-| 班级 | 【待确认：班级】 |
-| 课程 | 【待确认：课程名称】 |
-| 仓库地址 | <https://github.com/valid646/foucus-todo> |
+| 学号 | 2024211913068 |
+| 班级 | 数科242 |
+| 课程 | 移动项目开发 |
+| 仓库地址 | <https://github.com/valid646/focus-todo> |
