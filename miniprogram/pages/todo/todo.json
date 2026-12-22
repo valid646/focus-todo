@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "待办",
+  "usingComponents": {
+    "task-card": "/components/task-card/task-card",
+    "session-item": "/components/session-item/session-item"
+  }
+}

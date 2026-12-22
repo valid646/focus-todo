@@ -1,0 +1,54 @@
+<view class="page-wrap group-page">
+  <view class="row between header">
+    <view class="card-title">待办集</view>
+    <view class="round-btn small" bindtap="onAddGroup">＋</view>
+  </view>
+
+  <!-- 分组筛选 -->
+  <scroll-view scroll-x class="group-tabs">
+    <view
+      class="group-tab {{activeGroup === '__all__' ? 'active' : ''}}"
+      data-id="__all__"
+      bindtap="onPickGroup"
+    >全部</view>
+    <view
+      class="group-tab {{activeGroup === item.id ? 'active' : ''}}"
+      wx:for="{{groups}}" wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onPickGroup"
+    >{{item.name}}</view>
+  </scroll-view>
+
+  <!-- 分组管理列表 -->
+  <view class="card group-manage" wx:if="{{groups.length}}">
+    <view class="gm-title muted">分组管理</view>
+    <view class="gm-row" wx:for="{{groups}}" wx:key="id">
+      <text class="gm-name">{{item.name}}</text>
+      <view class="gm-ops">
+        <text class="gm-edit" data-id="{{item.id}}" bindtap="onRenameGroup">编辑</text>
+        <text class="gm-del" data-id="{{item.id}}" bindtap="onDeleteGroup">删除</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 筛选后的任务 -->
+  <view class="section-title">任务列表 <text class="count">({{filterTasks.length}})</text></view>
+  <view class="card task-row" wx:for="{{filterTasks}}" wx:key="id">
+    <view class="tr-info">
+      <view class="tr-name">{{item.name}}</view>
+      <view class="tr-meta muted">{{item.groupName}} · {{item.mode === 'countup' ? '正计时' : item.duration + '分钟'}}</view>
+    </view>
+    <view class="tr-start" data-id="{{item.id}}" bindtap="onStartTask">开始</view>
+  </view>
+  <view wx:if="{{filterTasks.length === 0}}" class="empty-tip">该分组下暂无任务</view>
+
+  <!-- 编辑分组弹层 -->
+  <view wx:if="{{showEdit}}" class="mask" bindtap="closeEdit">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">{{editId ? '重命名待办集' : '新建待办集'}}</view>
+      <label class="form-label">名称</label>
+      <input class="form-input" placeholder="例如：专业课" value="{{editName}}" bindinput="onNameInput" />
+      <button class="btn-primary save-btn" bindtap="saveGroup">保存</button>
+    </view>
+  </view>
+</view>

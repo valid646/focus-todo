@@ -1,0 +1,195 @@
+<view class="page-wrap todo-page">
+  <!-- 顶部操作区 -->
+  <view class="top-actions">
+    <view class="top-spacer"></view>
+    <view class="row top-btns">
+      <view class="round-btn" bindtap="onHistory">🕘</view>
+      <view class="round-btn" bindtap="onAdd">＋</view>
+      <view class="round-btn" bindtap="onMore">⋮</view>
+    </view>
+  </view>
+
+  <!-- 冷启动恢复提示 -->
+  <view wx:if="{{notice}}" class="notice-bar">
+    <view class="notice-text" wx:if="{{notice.type === 'auto-completed'}}">上次「{{notice.taskName}}」已到点，已自动记录 {{notice.durationMin}} 分钟</view>
+    <view class="notice-text" wx:else>上次「{{notice.taskName}}」已暂停，是否继续？</view>
+    <view class="notice-actions" wx:if="{{notice.type !== 'auto-completed'}}">
+      <text class="notice-link" bindtap="abandonNotice">放弃</text>
+      <text class="notice-link strong" bindtap="goNoticeFocus">继续</text>
+    </view>
+    <text wx:else class="notice-link" bindtap="closeNotice">知道了</text>
+  </view>
+
+  <!-- 任务列表 -->
+  <view class="section-title">待办任务 <text class="count">({{tasks.length}})</text></view>
+  <task-card
+    wx:for="{{tasks}}" wx:key="id"
+    task="{{item}}"
+    bind:start="onStart"
+    bind:open="onOpenTask"
+    bind:manage="onManage"
+  />
+  <view wx:if="{{tasks.length === 0}}" class="empty-tip">还没有任务，点右上角 ＋ 新建一个吧</view>
+
+  <!-- 任务操作面板（居中弹层） -->
+  <view wx:if="{{showPanel}}" class="mask" bindtap="closePanel">
+    <view class="sheet panel-sheet" catchtap="noop">
+      <view class="panel-head" style="background: {{panelBg}}">
+        <view class="panel-name">{{panelTask.name}}</view>
+        <view class="panel-sub">{{panelSubtitle}}</view>
+      </view>
+
+      <view class="panel-ops">
+        <view class="op-btn" bindtap="onPanelEdit">编辑</view>
+        <view class="op-btn {{panelCanUp ? '' : 'op-disabled'}}" bindtap="onPanelUp">上移</view>
+        <view class="op-btn {{panelCanDown ? '' : 'op-disabled'}}" bindtap="onPanelDown">下移</view>
+        <view class="op-btn danger" bindtap="onPanelDelete">删除</view>
+      </view>
+
+      <view class="panel-entries">
+        <view class="entry-btn" bindtap="onPanelHistory">专注历史记录</view>
+        <view class="entry-btn" bindtap="onPanelChart">数据统计</view>
+      </view>
+
+      <view class="panel-section-title">周热力图</view>
+      <view class="heat-row">
+        <view class="heat-item" wx:for="{{panelHeat}}" wx:key="date">
+          <view class="heat-dot lv{{item.level}}"></view>
+          <view class="heat-day">{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="panel-section-title">累计数据</view>
+      <view class="panel-total">
+        <view class="pt-cell">
+          <view class="pt-value">{{panelStats.count}}</view>
+          <view class="pt-label">专注次数</view>
+        </view>
+        <view class="pt-cell">
+          <view class="pt-value small">{{panelStats.durationText}}</view>
+          <view class="pt-label">时长</view>
+        </view>
+        <view class="pt-cell">
+          <view class="pt-value">{{panelStats.abandonCount}}</view>
+          <view class="pt-label">放弃次数</view>
+        </view>
+      </view>
+
+      <view class="panel-close" bindtap="closePanel">关闭</view>
+    </view>
+  </view>
+
+  <!-- 新建 / 编辑任务弹层 -->
+  <view wx:if="{{showAdd}}" class="mask" bindtap="closeAdd">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">{{editingId ? '编辑任务' : '新建任务'}}</view>
+      <label class="form-label">任务名称</label>
+      <input class="form-input" placeholder="例如：高数复习" value="{{formName}}" bindinput="onNameInput" />
+
+      <label class="form-label">计时方式</label>
+      <view class="chip-row">
+        <view class="chip {{formMode === 'countdown' ? 'active' : ''}}" data-mode="countdown" bindtap="onPickMode">倒计时</view>
+        <view class="chip {{formMode === 'countup' ? 'active' : ''}}" data-mode="countup" bindtap="onPickMode">正计时</view>
+      </view>
+
+      <block wx:if="{{formMode === 'countdown'}}">
+        <label class="form-label">时长（分钟）</label>
+        <view class="chip-row">
+          <view
+            class="chip {{formDuration === item ? 'active' : ''}}"
+            wx:for="{{durationOptions}}" wx:key="*this"
+            data-value="{{item}}"
+            bindtap="onPickDuration"
+          >{{item}}</view>
+        </view>
+      </block>
+
+      <label class="form-label">所属待办集</label>
+      <picker mode="selector" range="{{groupNames}}" bindchange="onPickGroup">
+        <view class="form-input picker-like">{{formGroup ? groupNameMap[formGroup] : '未分组（默认）'}} ▾</view>
+      </picker>
+
+      <label class="form-label">卡片渐变</label>
+      <view class="chip-row">
+        <view
+          class="gradient-chip {{formGradient === item.key ? 'active' : ''}}"
+          wx:for="{{gradientList}}" wx:key="key"
+          style="background: {{item.bg}}"
+          data-key="{{item.key}}"
+          bindtap="onPickGradient"
+        >{{item.name}}</view>
+      </view>
+
+      <button class="btn-primary save-btn" bindtap="saveTask">{{editingId ? '保存' : '创建'}}</button>
+    </view>
+  </view>
+
+  <!-- 历史弹层 -->
+  <view wx:if="{{showHistory}}" class="mask" bindtap="closeHistory">
+    <view class="sheet" catchtap="noop">
+      <view class="row between">
+        <view class="sheet-title">专注记录（最近 30 条）</view>
+        <text class="close-x" bindtap="closeHistory">✕</text>
+      </view>
+      <block wx:if="{{historyList.length}}">
+        <session-item wx:for="{{historyList}}" wx:key="id" session="{{item}}" />
+      </block>
+      <view wx:else class="empty-tip">还没有专注记录，先开始一次专注吧</view>
+    </view>
+  </view>
+
+  <!-- 任务专注历史记录弹层 -->
+  <view wx:if="{{showTaskHistory}}" class="mask" bindtap="closeTaskHistory">
+    <view class="sheet" catchtap="noop">
+      <view class="row between">
+        <view class="sheet-title">专注历史记录</view>
+        <text class="close-x" bindtap="closeTaskHistory">✕</text>
+      </view>
+      <block wx:if="{{taskHistoryList.length}}">
+        <session-item wx:for="{{taskHistoryList}}" wx:key="id" session="{{item}}" />
+      </block>
+      <view wx:else class="empty-tip">该任务还没有专注记录</view>
+    </view>
+  </view>
+
+  <!-- 任务数据统计弹层（最近 14 天） -->
+  <view wx:if="{{showTaskChart}}" class="mask" bindtap="closeTaskChart">
+    <view class="sheet" catchtap="noop">
+      <view class="row between">
+        <view class="sheet-title">数据统计</view>
+        <text class="close-x" bindtap="closeTaskChart">✕</text>
+      </view>
+      <block wx:if="{{taskChartHasData}}">
+        <view class="tc-sum">
+          <view class="tc-sum-cell">
+            <view class="tc-sum-value">{{taskChartSummary.count}}</view>
+            <view class="tc-sum-label">累计次数</view>
+          </view>
+          <view class="tc-sum-cell">
+            <view class="tc-sum-value small">{{taskChartSummary.durationText}}</view>
+            <view class="tc-sum-label">累计时长</view>
+          </view>
+          <view class="tc-sum-cell">
+            <view class="tc-sum-value">{{taskChartSummary.avgDaily}}<text class="tc-unit">分钟</text></view>
+            <view class="tc-sum-label">日均</view>
+          </view>
+        </view>
+        <view class="tc-chart">
+          <view class="tc-bars">
+            <view class="tc-col" wx:for="{{taskChartBars}}" wx:key="date">
+              <view class="tc-bar {{item.zero ? 'zero' : ''}}" style="{{item.style}}"></view>
+            </view>
+          </view>
+          <view class="tc-baseline"></view>
+          <view class="tc-x">
+            <view class="tc-col" wx:for="{{taskChartBars}}" wx:key="date">
+              <view class="tc-xlabel" wx:if="{{item.showLabel}}">{{item.label}}</view>
+            </view>
+          </view>
+        </view>
+        <view class="tc-note">统计范围：最近 14 天</view>
+      </block>
+      <view wx:else class="empty-tip">该任务暂无专注数据</view>
+    </view>
+  </view>
+</view>

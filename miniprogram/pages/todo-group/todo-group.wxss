@@ -1,0 +1,30 @@
+.header { margin-bottom: 24rpx; }
+.round-btn.small { width: 64rpx; height: 64rpx; font-size: 40rpx; }
+.group-tabs { white-space: nowrap; margin-bottom: 24rpx; }
+.group-tab {
+  display: inline-block;
+  padding: 14rpx 32rpx;
+  margin-right: 16rpx;
+  background: #fff;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  color: #6B7280;
+  box-shadow: 0 4rpx 12rpx rgba(31,36,48,0.05);
+}
+.group-tab.active { background: #5B6BF5; color: #fff; }
+.group-manage { padding: 24rpx 32rpx; }
+.gm-title { margin-bottom: 12rpx; }
+.gm-row { display: flex; align-items: center; justify-content: space-between; padding: 18rpx 0; border-bottom: 2rpx solid #F5F6FA; }
+.gm-row:last-child { border-bottom: none; }
+.gm-name { flex: 1; min-width: 0; font-size: 28rpx; color: #1F2430; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gm-ops { flex-shrink: 0; display: flex; align-items: center; gap: 28rpx; margin-left: 20rpx; }
+.gm-edit { font-size: 24rpx; color: #5B6BF5; padding: 6rpx 4rpx; }
+.gm-del { font-size: 24rpx; color: #E5484D; padding: 6rpx 4rpx; }
+.section-title { font-size: 30rpx; font-weight: 700; margin: 16rpx 0 24rpx; }
+.section-title .count { font-size: 24rpx; color: var(--color-sub); font-weight: 400; }
+.task-row { display: flex; align-items: center; padding: 28rpx 32rpx; }
+.tr-info { flex: 1; min-width: 0; }
+.tr-name { font-size: 30rpx; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tr-meta { margin-top: 8rpx; }
+.tr-start { margin-left: 20rpx; padding: 12rpx 28rpx; background: #EEF0FF; color: #5B6BF5; border-radius: 999rpx; font-size: 26rpx; font-weight: 600; }
+.save-btn { width: 100%; margin-top: 20rpx; }
